@@ -1,4 +1,11 @@
-package PACKAGE_NAME;
+class SensorHumedad extends Sensor {
 
-public class SensorHumedad {
+    public SensorHumedad(String id, String ubicacion) {
+        super(id, ubicacion);
+    }
+
+    @Override
+    public double leer() {
+        return 67.2;
+    }
 }

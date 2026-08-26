@@ -1,4 +1,11 @@
-package PACKAGE_NAME;
+class ServicioEnvioDatos {
 
-public class ServicioEnvioDatos {
+    public void enviar(String sensorId, double valor) {
+        System.out.println(
+            "Enviando lectura de "
+            + sensorId
+            + ": "
+            + valor
+        );
+    }
 }

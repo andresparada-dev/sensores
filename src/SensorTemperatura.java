@@ -1,4 +1,11 @@
-package PACKAGE_NAME;
+class SensorTemperatura extends Sensor {
 
-public class SensorTemperatura {
+    public SensorTemperatura(String id, String ubicacion) {
+        super(id, ubicacion);
+    }
+
+    @Override
+    public double leer() {
+        return 24.5;
+    }
 }
