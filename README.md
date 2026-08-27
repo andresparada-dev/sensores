@@ -1,5 +1,7 @@
 # Red de Sensores IoT — POO en Java
 
+https://github.com/andresparada-dev/sensores.git
+
 ## Estructura del proyecto
 
 ```
