@@ -1,33 +1,20 @@
 # Red de Sensores IoT — POO en Java
 
-Este proyecto es la implementación del caso práctico de la guía *"Diseño de una red de sensores IoT con POO en Java"*. La idea del ejercicio era ir armando, paso a paso, un pequeño sistema que simula una red de sensores ambientales (temperatura, humedad, calidad del aire y luminosidad) usando los pilares de la programación orientada a objetos.
-
 ## Estructura del proyecto
 
 ```
 src/
-├── Sensor.java              (clase abstracta, el molde base de todos los sensores)
+├── Sensor.java              
 ├── SensorTemperatura.java
 ├── SensorHumedad.java
 ├── SensorCalidadAire.java
-├── SensorLuminosidad.java   (sensor extra, agregado como reto final)
+├── SensorLuminosidad.java   (sensor extra)
 ├── Lectura.java
 ├── Zona.java
 ├── EstacionMonitoreo.java
 ├── ServicioEnvioDatos.java
 └── Main.java
 ```
-
-## Cómo ejecutarlo
-
-```bash
-cd src
-javac Main.java
-java Main
-```
-
-Con eso se compilan todas las clases y corre la simulación completa: activa los sensores, imprime sus lecturas, las registra, las pasa por la estación de monitoreo y finalmente las "envía" mediante el servicio.
-
 ---
 
 ## Respuestas a los retos de la guía
@@ -44,7 +31,6 @@ public void activar() {
 }
 ```
 
-No hay nada más raro detrás: uno le manda el mensaje `activar()` al objeto y él mismo se encarga de cambiar su propio estado.
 
 ### Reto 2 — Probar el polimorfismo (sección 50)
 
@@ -58,17 +44,17 @@ Por eso, cuando agregué `SensorLuminosidad` a la lista en [`Main.java`](src/Mai
 
 | Caso | Relación | Cómo lo pienso |
 |---|---|---|
-| A: `Sensor → ServicioEnvioDatos` | **Dependencia** | El sensor solo "pide prestado" el servicio para enviar un dato puntual (se lo pasan como parámetro), pero no lo guarda como parte de sí mismo. Apenas termina el método, esa relación se acaba. |
+| A: `Sensor → ServicioEnvioDatos` | **Dependencia** | El sensor solo "pide prestado" el servicio para enviar un dato puntual, pero no lo guarda como parte de sí mismo. Apenas termina el método, esa relación se acaba. |
 | B: `Zona → Sensor` | **Agregación** | Una zona agrupa sensores, pero si esa zona desaparece un sensor perfectamente podría seguir existiendo y hasta cambiarse a otra zona. No dependen el uno del otro para existir. |
 | C: `Sensor → Lectura` | **Composición** | Una lectura no tiene sentido fuera de su sensor. Si el sensor deja de existir, esas lecturas ya no representan nada concreto dentro del modelo. |
-| D: `Sensor ↔ EstacionMonitoreo` | **Asociación** | Se relacionan (la estación monitorea al sensor), pero ambos pueden vivir totalmente separados el uno del otro. |
+| D: `Sensor ↔ EstacionMonitoreo` | **Asociación** | Se relacionan, pero ambos pueden vivir totalmente separados el uno del otro. |
 
 ### Reto 4 — ¿Qué concepto estoy viendo? (sección 52)
 
 | Fragmento | Concepto |
 |---|---|
 | `private String id;` | Encapsulación — estoy protegiendo el dato de accesos directos desde afuera. |
-| `abstract double leer();` | Abstracción / método abstracto — le estoy diciendo a las subclases "esto lo tienen que resolver ustedes". |
+| `abstract double leer();` | Abstracción / método abstracto. |
 | `class SensorHumedad extends Sensor` | Herencia — `SensorHumedad` reutiliza todo lo que ya trae `Sensor`. |
 | `@Override public double leer() { return 67.2; }` | Sobreescritura — acá es donde cada sensor cumple su propia versión del contrato. |
 | `Sensor sensor = new SensorHumedad(...);` | Polimorfismo — la referencia es de un tipo, pero el objeto real es otro. |
@@ -77,25 +63,24 @@ Por eso, cuando agregué `SensorLuminosidad` a la lista en [`Main.java`](src/Mai
 
 ## Autoevaluación final (sección 64)
 
-Traté de responder esto como si me lo estuvieran preguntando en un examen oral, con mis propias palabras.
 
 ### Fundamentos
 
-**¿Qué es una clase?** Un molde. Define qué información va a tener un objeto (atributos) y qué puede hacer (métodos), pero no es todavía "una cosa" concreta.
+**¿Qué es una clase?** Un molde. Define qué información va a tener un objeto y qué puede hacer, pero no es todavía algo concreta.
 
-**¿Qué es un objeto?** Es lo que se crea a partir de ese molde con `new`. Cada objeto tiene sus propios valores, aunque venga de la misma clase.
+**¿Qué es un objeto?** Es lo que se crea a partir de ese molde. Cada objeto tiene sus propios valores, aunque venga de la misma clase.
 
-**¿Diferencia entre atributo y método?** El atributo es un dato que el objeto guarda (por ejemplo `activo`), el método es una acción que el objeto puede ejecutar (por ejemplo `activar()`).
+**¿Diferencia entre atributo y método?** El atributo es un dato que el objeto guarda, el método es una acción que el objeto puede ejecutar.
 
 **¿Qué representa el estado de un objeto?** La "foto" de sus atributos en un momento dado. Un sensor con `activo = true` y otro con `activo = false` son el mismo tipo de objeto pero con estados distintos.
 
 ### Pilares
 
-**¿Qué problema resuelve la abstracción?** Me deja enfocarme solo en lo que importa para el problema. No necesito modelar cómo funciona electrónicamente un sensor de temperatura, solo necesito que "sepa leer". Todo lo demás sobra para este ejercicio.
+**¿Qué problema resuelve la abstracción?** Me deja enfocarme solo en lo que importa para el problema. No necesito modelar cómo funciona electrónicamente un sensor de temperatura, solo necesito que sepa leer.
 
-**¿Qué protege la encapsulación?** El estado interno del objeto. Si dejara los atributos públicos, cualquier parte del programa podría poner `activo = true` sin pasar por ningún control. Al marcarlos `private` y exponer solo métodos como `activar()`, el propio objeto decide cómo se puede cambiar su estado.
+**¿Qué protege la encapsulación?** El estado interno del objeto. Si dejara los atributos públicos, cualquier parte del programa podría poner cambiarlo sin pasar por ningún control. Al marcarlos `private` y exponer solo métodos como `activar()`, el propio objeto decide cómo se puede cambiar su estado.
 
-**¿Por qué usamos herencia?** Porque los cuatro sensores comparten un montón de cosas (id, ubicación, activarse, guardar lecturas). Sin herencia tendría que copiar y pegar ese código cuatro veces, y si un día cambio algo tendría que acordarme de cambiarlo en los cuatro lados.
+**¿Por qué usamos herencia?** Porque los cuatro sensores comparten un montón de cosas. Sin herencia tendría que copiar y pegar ese código cada vez que hay nuevos sensores.
 
 **¿Qué significa polimorfismo?** Que puedo tratar a distintos tipos de objetos de la misma manera, a través de una referencia común, y cada uno responde a su manera. `leer()` significa algo distinto según si el sensor es de temperatura o de luz.
 
@@ -105,13 +90,13 @@ Traté de responder esto como si me lo estuvieran preguntando en un examen oral,
 
 **¿Qué es un método abstracto?** Un método sin cuerpo, solo la firma. Es como dejar una obligación pendiente para quien herede de la clase.
 
-**¿Puede instanciarse directamente una clase abstracta?** No. `new Sensor(...)` ni compila.
+**¿Puede instanciarse directamente una clase abstracta?** No.
 
 **¿Por qué una clase hija debe implementar el método abstracto?** Porque si no lo hace, ella también quedaría "incompleta" y Java la obligaría a declararse abstracta también. Es la forma que tiene el lenguaje de asegurarse de que todos los sensores concretos sepan leer.
 
 ### Sobreescritura
 
-**¿Qué significa `@Override`?** Es una anotación que le avisa al compilador "esto que sigue es una redefinición de un método heredado". Si me equivoco en el nombre o los parámetros, el compilador me lo marca como error en vez de dejarme crear un método nuevo por accidente.
+**¿Qué significa `@Override`?** Es una anotación que le avisa al compilador que lo que sigue es una redefinición de un método heredado.
 
 **¿Qué significa redefinir un método?** Darle una implementación propia en la subclase a un método que ya existía en la clase padre.
 
